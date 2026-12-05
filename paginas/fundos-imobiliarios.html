@@ -1,0 +1,926 @@
+<title>Fundos Imobiliários</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* Mesma identidade de O Fundamentalista (ações): fundo branco, cartões cinza-claro de canto 20px,
+   verde escuro na ação, menta nos destaques. Quatro abas: screener, ranking, ficha do fundo e como ler. */
+:root {
+  --bg: #ffffff; --surface: #f3f4f3; --field: #ffffff; --ink: #141414; --muted: #585858;
+  --line: #00000014; --grid: #0000000f; --acao: #004031; --acao-tinta: #ffffff; --menta: #00c796;
+  --tag: #a8d5c6; --tag-tinta: #00291e; --chip: #e6e8e6; --aviso: #8a5a00; --aviso-bg: #fff4dc;
+  --bom: #00805f; --ruim: #b3261e;
+  --c1: #004031; --c2: #00c796; --c3: #3f6fb5; --c4: #c98a1a; --c5: #7d8783; --c6: #c3c9c6;
+  --f-body: "switzer", "Switzer", "Inter Tight", system-ui, sans-serif;
+  --f-num: "GeistMono", "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+:root[data-tema="escuro"] {
+  --bg: #121316; --surface: #1a1c20; --field: #121316; --ink: #e8e6e1; --muted: #9a9a9a; --line: #ffffff1f;
+  --grid: #ffffff14; --acao: #00c796; --acao-tinta: #04120e; --menta: #2ad8ab; --tag: #00503d; --tag-tinta: #e8e6e1;
+  --chip: #25282d; --aviso: #f0c46c; --aviso-bg: #2e2614; --bom: #2ad8ab; --ruim: #f2877f; color-scheme: dark;
+  --c1: #2ad8ab; --c2: #0f7a61; --c3: #6f9be0; --c4: #e0ad4a; --c5: #9aa3a0; --c6: #4a504e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 20px; }
+.wrap > * { min-width: 0; }
+/* só as listas de fundos saem da coluna central e usam a largura da tela (medida em alargarListas); o resto da página não muda */
+.sai { box-sizing: border-box; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; }
+h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.025em; }
+.eyebrow { display: inline-block; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 2px solid var(--acao); padding-bottom: 6px; margin-bottom: 14px; }
+.fonte { background: var(--surface); color: var(--muted); border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; width: fit-content; max-width: 100%; }
+.fonte b { font-weight: 600; color: var(--ink); }
+.panel { background: var(--surface); border-radius: 20px; padding: 22px; min-width: 0; }
+.panel h2, .panel h3.t { color: var(--acao); }
+.panel-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.lbl { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--acao); font-weight: 600; margin-bottom: 5px; }
+.hint { color: var(--muted); font-size: 0.86rem; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--menta); outline-offset: 2px; }
+.topo-acoes { float: right; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; margin-left: 12px; }
+.tema-btn { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.tema-btn:hover { border-color: var(--muted); }
+#gBusca { width: 210px; border-radius: 999px; padding: 6px 14px; font-size: 0.88rem; }
+
+/* abas */
+.abas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+.aba { font: inherit; text-align: left; border: 2px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 18px; padding: 14px 16px; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; min-width: 0; transition: border-color .15s, background .15s; }
+.aba:hover { border-color: var(--acao); }
+.aba-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--tag); color: var(--tag-tinta); display: grid; place-items: center; font-family: var(--f-num); font-weight: 600; font-size: 0.9rem; }
+.aba-t { display: grid; gap: 2px; min-width: 0; }
+.aba-t b { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; color: var(--acao); }
+.aba-t span { font-size: 0.85rem; color: var(--muted); }
+.aba[aria-selected="true"] { background: var(--acao); border-color: var(--acao); }
+.aba[aria-selected="true"] .aba-t b { color: var(--acao-tinta); }
+.aba[aria-selected="true"] .aba-t span { color: var(--acao-tinta); opacity: 0.85; }
+.aba[aria-selected="true"] .aba-n { background: var(--menta); color: #04120e; }
+.vista { display: grid; gap: 20px; min-width: 0; }
+.vista > * { min-width: 0; }
+
+/* filtros */
+.filtros { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.field { display: grid; min-width: 0; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+select, input[type=number] { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-family: var(--f-num); max-width: 100%; }
+select { font-family: var(--f-body); }
+input[type=search], input[type=text] { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 0; max-width: 100%; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; padding: 7px 0; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acao); flex: none; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 0.86rem; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--acao); color: var(--acao-tinta); font-weight: 600; }
+.receitas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.receitas .lbl { margin: 0 4px 0 0; }
+.receita, .btn { font: inherit; font-size: 0.88rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.receita:hover, .btn:hover { border-color: var(--muted); }
+.receita[aria-pressed="true"] { background: var(--acao); color: var(--acao-tinta); border-color: transparent; font-weight: 600; }
+.faixas { display: grid; gap: 12px; }
+.faixas-cab { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.faixas-cab .lbl { margin: 0; }
+.faixas-cab .btn { margin-left: auto; }
+.fx { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fx input { width: 104px; } .fx span { color: var(--muted); font-size: 0.88rem; }
+.fx select { max-width: min(100%, 250px); }
+#fxLista { display: grid; gap: 8px; }
+.plan-barra { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.plan-barra .esp { flex: 1; }
+#sMsg { font-size: 0.85rem; color: var(--bom); font-weight: 600; }
+details.cols { position: relative; font-size: 0.88rem; }
+details.cols summary { cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; list-style: none; background: var(--field); }
+details.cols summary::-webkit-details-marker { display: none; }
+#sCols { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px #0002; width: min(620px, calc(100vw - 32px)); max-height: 62vh; overflow: auto; display: grid; gap: 12px; }
+#sCols .grupo { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 14px; }
+#sCols .grupo b { grid-column: 1 / -1; color: var(--acao); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; }
+#sCols label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.funil { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+.funil span { background: var(--surface); border-radius: 99px; padding: 2px 10px; }
+
+/* tabelas */
+.tablebox { overflow-x: auto; border-radius: 14px; background: var(--bg); }
+.plan-box { overflow: auto; max-height: 72vh; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--bg); }
+th.l, td.l { text-align: left; }
+td { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+td.tx { font-family: var(--f-body); }
+td.wrapt { font-family: var(--f-body); white-space: normal; min-width: 200px; max-width: 380px; color: var(--muted); }
+td.tk { font-weight: 600; font-family: var(--f-body); }
+td small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 400; font-family: var(--f-body); max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+td.tipo { font-family: var(--f-body); }
+a.tkl { color: var(--acao); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; cursor: pointer; }
+a.tkl:hover { border-bottom-color: var(--acao); }
+.lista { width: max-content; min-width: 100%; }
+.lista thead th { background: var(--surface); padding-top: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--acao); z-index: 2; }
+.lista.ordena th { cursor: pointer; user-select: none; }
+.lista.ordena th:hover { color: var(--ink); }
+.lista th .seta { display: inline-block; margin-left: 5px; font-size: 0.8em; opacity: 0.4; }
+.lista th.ord { color: var(--acao); background: var(--tag); }
+:root[data-tema="escuro"] .lista th.ord { color: var(--tag-tinta); }
+.lista th.ord .seta { opacity: 1; }
+.lista td.ordc { background: color-mix(in srgb, var(--tag) 22%, var(--bg)); }
+.lista td:first-child { position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.lista th:first-child { position: sticky; left: 0; z-index: 3; }
+.lista tbody tr { cursor: pointer; }
+.lista tbody tr:hover td { background: var(--surface); }
+.pos-ok { color: var(--bom); } .neg-ok { color: var(--ruim); }
+.pos { display: inline-grid; place-items: center; min-width: 28px; height: 24px; border-radius: 4px; background: var(--chip); font-size: 0.8rem; font-weight: 600; margin-right: 8px; font-family: var(--f-num); }
+tr.top .pos { background: var(--tag); color: var(--tag-tinta); }
+td.pp { color: var(--muted); }
+.vazio { padding: 28px; text-align: center; color: var(--muted); font-family: var(--f-body); white-space: normal; }
+.det th { background: var(--surface); border-bottom: 2px solid var(--acao); position: static; }
+.det { min-width: 560px; }
+.dic { min-width: 0; }
+.dic td, .dic th { white-space: normal; text-align: left; font-family: var(--f-body); vertical-align: top; }
+.dic td:first-child { font-weight: 600; white-space: nowrap; }
+.dic tr.grp td { color: var(--acao); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; padding-top: 16px; }
+.dic th { background: var(--surface); position: static; }
+
+/* ficha */
+.avisos { display: grid; gap: 6px; }
+.aviso { background: var(--aviso-bg); color: var(--aviso); border-radius: 10px; padding: 8px 12px; font-size: 0.88rem; }
+.emp-topo { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--acao); padding-bottom: 14px; }
+.emp-nome { display: grid; gap: 4px; min-width: 0; }
+.emp-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.emp-nome .tkg { font-family: var(--f-num); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--acao); }
+.emp-nome .np { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+.emp-nome .rz { color: var(--muted); font-size: 0.9rem; }
+.emp-nome .rz b { color: var(--ink); font-weight: 600; }
+.emp-preco { text-align: right; }
+.emp-preco .v { font-family: var(--f-num); font-size: 2.1rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.emp-preco .pos-ok, .emp-preco .neg-ok { font-weight: 600; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpi { background: var(--acao); color: var(--acao-tinta); border-radius: 16px; padding: 12px 16px; display: grid; gap: 2px; min-width: 0; }
+.kpi span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; opacity: 0.85; }
+.kpi b { font-family: var(--f-num); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+.eaba button { padding-left: 22px; padding-right: 22px; font-size: 0.98rem; }
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+.ficha { background: var(--surface); border-radius: 20px; padding: 18px 20px 20px; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; }
+.ficha h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.015em; color: var(--acao); }
+.ficha .sub { margin: 1px 0 12px; font-size: 0.8rem; color: var(--muted); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ficha dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 14px; margin: 0; font-size: 0.92rem; align-content: start; }
+.ficha dt { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ficha dt[data-exp] { cursor: pointer; }
+.ficha dt[data-exp]::after { content: "?"; display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 5px; border-radius: 50%; background: var(--chip); color: var(--muted); font-size: 0.62rem; font-weight: 600; vertical-align: middle; }
+.ficha dd { margin: 0; text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ficha .nota { grid-column: 1 / -1; font-size: 0.82rem; color: var(--aviso); background: var(--aviso-bg); border-radius: 8px; padding: 6px 10px; margin: 0; }
+.ficha .nota.calma { color: var(--muted); background: var(--bg); }
+.dica { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100vw - 32px)); background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 16px; font-size: 0.9rem; box-shadow: 0 8px 28px #0004; cursor: pointer; }
+.dica b { font-weight: 600; }
+.comp-barra { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--chip); margin: 4px 0 12px; }
+.comp-barra i { display: block; height: 100%; min-width: 1px; }
+.comp-leg { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.88rem; }
+.comp-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.comp-leg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.comp-leg b { font-family: var(--f-num); font-weight: 500; }
+.barras { display: grid; grid-template-columns: minmax(90px, max-content) minmax(60px, 1fr) auto; gap: 7px 12px; align-items: center; font-size: 0.9rem; }
+.barras .rot { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.barras .tr { background: var(--bg); border-radius: 5px; height: 14px; overflow: hidden; }
+.barras .tr i { display: block; height: 100%; background: var(--acao); border-radius: 5px; }
+.barras b { font-family: var(--f-num); font-weight: 500; text-align: right; }
+.duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+
+/* gráficos */
+.gh { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+.gh h3 { font-size: 1.02rem; font-weight: 600; color: var(--acao); }
+.gh-sub { margin: 2px 0 8px; }
+.gh-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--muted); margin-bottom: 2px; }
+.gh-leg .lg, .gh-tip div { display: inline-flex; align-items: center; gap: 6px; }
+.gh-leg i, .gh-tip i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.gh-leg i.pt, .gh-tip i.pt { height: 0; border-top: 3px dotted currentColor; border-radius: 0; background: none; }
+.gh-leg i.bx, .gh-tip i.bx { height: 10px; width: 10px; }
+.gh-box { position: relative; }
+.gh-box svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.gh-tip { position: absolute; top: 4px; transform: translateX(-50%); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 0.8rem; pointer-events: none; box-shadow: 0 4px 14px #0000001f; white-space: nowrap; }
+.gh-tip div { display: flex; }
+.gh-tip b { font-family: var(--f-num); font-weight: 600; }
+.gh-res { font-size: 0.9rem; color: var(--muted); margin: 8px 0 0; }
+.gh-res b { color: var(--ink); }
+
+/* como ler */
+.ler { display: grid; gap: 14px; }
+.ler p, .ler ul { margin: 0; max-width: 78ch; }
+.ler ul { padding-left: 20px; display: grid; gap: 6px; }
+.ler .fecho { font-weight: 600; color: var(--acao); }
+.notes { color: var(--muted); font-size: 0.82rem; max-width: 84ch; margin: 0; }
+@media (max-width: 640px) {
+  .aba { padding: 10px 12px; gap: 8px; align-items: center; }
+  .aba-t span { display: none; }
+  .aba-t b { font-size: 1rem; }
+  .topo-acoes { float: none; margin: 0 0 14px; justify-content: flex-start; }
+  #gBusca { flex: 1 1 150px; width: auto; }
+  .panel { padding: 16px; }
+  .emp-preco { text-align: left; }
+  td small { max-width: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="topo-acoes">
+      <input type="search" id="gBusca" list="fLista" placeholder="Buscar fundo ou código" aria-label="Buscar fundo ou código" autocomplete="off">
+      <button class="tema-btn" id="temaBtn" type="button" aria-pressed="false">☾ Tema escuro</button>
+    </div>
+    <datalist id="fLista"></datalist>
+    <span class="eyebrow">Ferramentas</span>
+    <h1>O Fundamentalista · Fundos Imobiliários</h1>
+  </header>
+
+  <div class="fonte" role="note" id="fonte">Carregando os dados da B3 e da CVM…</div>
+
+  <nav class="abas" role="tablist" aria-label="As quatro partes da página" id="abas">
+    <button class="aba" role="tab" data-v="screener" aria-selected="true"><span class="aba-n">1</span><span class="aba-t"><b>Screener</b><span>Todos os fundos, para filtrar e ordenar por qualquer indicador</span></span></button>
+    <button class="aba" role="tab" data-v="ranking" aria-selected="false"><span class="aba-n">2</span><span class="aba-t"><b>Ranking</b><span>P/VP e DY somados em uma lista só</span></span></button>
+    <button class="aba" role="tab" data-v="ficha" aria-selected="false"><span class="aba-n">3</span><span class="aba-t"><b>Ficha do fundo</b><span>Indicadores, imóveis, carteira e gráficos de um fundo</span></span></button>
+    <button class="aba" role="tab" data-v="ler" aria-selected="false"><span class="aba-n">4</span><span class="aba-t"><b>Como ler</b><span>De onde vêm os dados e o que cada indicador quer dizer</span></span></button>
+  </nav>
+
+  <div class="vista" id="v-screener">
+    <section class="panel filtros" aria-label="Filtros">
+      <div class="field"><label class="lbl" for="sBusca">Buscar</label><input type="search" id="sBusca" placeholder="Código, nome ou gestor" style="width:210px"></div>
+      <div class="field"><span class="lbl" id="lTipo">Tipo</span><div class="seg" id="sTipos" role="group" aria-labelledby="lTipo"></div></div>
+      <div class="field"><label class="lbl" for="sSeg">Segmento</label><select id="sSeg"></select></div>
+      <div class="field"><span class="lbl" id="lLiq">Liquidez mínima por dia</span><div class="seg" id="sLiq" role="group" aria-labelledby="lLiq"></div></div>
+    </section>
+    <section class="panel faixas" aria-label="Filtros por indicador">
+      <div class="receitas" id="sProntos"><span class="lbl">Filtros prontos</span></div>
+      <div class="faixas-cab"><span class="lbl">Filtrar por indicador</span><span class="hint">Percentuais entram como número: 10 para 10%. Valores grandes, em milhões de reais.</span>
+        <button class="btn" id="fxAdd" type="button">+ Adicionar filtro</button></div>
+      <div id="fxLista"></div>
+    </section>
+    <div class="plan-barra">
+      <details class="cols" id="sColsBox"><summary>Escolher colunas</summary><div id="sCols"></div></details>
+      <strong class="num" id="sCont" role="status"></strong>
+      <span class="esp"></span>
+      <span id="sMsg" role="status"></span>
+      <button class="btn" id="sLimpar" type="button">Limpar filtros</button>
+      <button class="btn" id="sCsv" type="button">Baixar CSV</button>
+    </div>
+    <div class="plan-box sai"><table id="sTab" class="lista ordena"></table></div>
+    <p class="notes">Clique no título de uma coluna para ordenar e em uma linha para abrir a ficha do fundo. A lista traz os fundos com cota negociada nos últimos 45 dias. Informação, não recomendação de investimento.</p>
+  </div>
+
+  <div class="vista" id="v-ranking" hidden>
+    <section class="panel ler">
+      <h2>Ranking de P/VP e DY</h2>
+      <p>A conta se inspira no livro <i>The Little Book That Beats the Market</i>, de Joel Greenblatt, adaptada aos fundos imobiliários. Cada fundo recebe uma posição no P/VP, em que o menor fica em primeiro, e uma posição no DY de 12 meses, em que o maior fica em primeiro. A soma das duas posições ordena a lista, e a menor soma lidera. No empate, vem antes o fundo de menor P/VP. A lista serve como filtro de partida para estudar os fundos e não é recomendação de investimento.</p>
+    </section>
+    <section class="panel filtros" aria-label="Controles do ranking">
+      <div class="field"><label class="lbl" for="rLiq">Liquidez mínima por dia</label><select id="rLiq"></select></div>
+      <div class="field"><label class="lbl" for="rTipo">Tipo</label><select id="rTipo"></select></div>
+      <label class="check"><input type="checkbox" id="rDoze"> Só fundos com 12 meses de rendimento pago</label>
+      <label class="check"><input type="checkbox" id="rExc"> Excluir P/VP abaixo de 0,5</label>
+    </section>
+    <p class="hint" style="margin:0">Por que excluir P/VP abaixo de 0,5: desconto extremo costuma ser sinal de problema no fundo, como imóvel vazio, calote na carteira ou patrimônio desatualizado, e raramente de barganha. O filtro de 12 meses de rendimento aceita fundos com pagamento em pelo menos 10 dos últimos 12 meses.</p>
+    <div class="funil" id="rFunil"></div>
+    <div class="plan-box sai"><table id="rTab" class="lista"></table></div>
+  </div>
+
+  <div class="vista" id="v-ficha" hidden>
+    <section class="panel filtros" aria-label="Escolher fundo">
+      <div class="field"><label class="lbl" for="fBusca">Fundo ou código</label>
+        <input type="text" id="fBusca" list="fLista" placeholder="Ex.: HGLG11 ou Kinea" style="width:260px" autocomplete="off"></div>
+      <span class="hint">Digite o código ou parte do nome e confirme com Enter.</span>
+    </section>
+    <div id="fCorpo" class="vista"></div>
+    <p class="notes">Toque no nome de um indicador para ver o que ele significa. Variações de preço são corrigidas por desdobramentos e não incluem os rendimentos, a não ser onde está escrito. Fontes: B3 e CVM. Informação, não recomendação de investimento.</p>
+  </div>
+
+  <div class="vista" id="v-ler" hidden>
+    <section class="panel ler">
+      <h2>De onde vêm os dados</h2>
+      <p>Tudo vem de fonte pública e oficial. Nenhum número é digitado à mão.</p>
+      <div class="tablebox"><table class="dic">
+        <thead><tr><th>Dado</th><th>Fonte</th><th>Frequência</th></tr></thead>
+        <tbody>
+          <tr><td>Preço e volume</td><td>B3, arquivo de cotações históricas</td><td>Todo dia útil</td></tr>
+          <tr><td>Rendimento por cota</td><td>Avisos aos cotistas publicados pelo fundo na B3, com data-base e data de pagamento</td><td>Quando o fundo anuncia</td></tr>
+          <tr><td>Patrimônio e cotistas</td><td>CVM, informe mensal: patrimônio, cotas, valor patrimonial, cotistas, composição do ativo e dívidas</td><td>Mensal, com cerca de 45 dias de atraso</td></tr>
+          <tr><td>Imóveis e carteira</td><td>CVM, informe trimestral: imóveis, área, vacância, inadimplência, inquilinos, contratos, carteira e resultado</td><td>Trimestral</td></tr>
+        </tbody></table></div>
+      <p>O nome do gestor vem do informe anual da CVM. Quando o fundo ainda não tem aviso de rendimento coletado, o rendimento é estimado pelo informe mensal, e a ficha avisa.</p>
+    </section>
+    <section class="panel ler">
+      <h2>Os tipos de fundo</h2>
+      <p>A página classifica cada fundo pela composição do ativo que ele informa à CVM. Quando 60% ou mais do ativo está em uma classe, o fundo leva o nome dela.</p>
+      <ul>
+        <li><b>Tijolo:</b> a maior parte do ativo está em imóveis, como galpões, shoppings, escritórios e lojas. A renda vem principalmente de aluguel. O segmento diz qual é o tipo de imóvel.</li>
+        <li><b>Papel:</b> a maior parte está em recebíveis imobiliários, principalmente CRI, que são títulos de dívida com garantia em imóveis. A renda vem de juros e correção.</li>
+        <li><b>Fundo de fundos:</b> a maior parte está em cotas de outros fundos imobiliários.</li>
+        <li><b>Misto:</b> nenhuma classe chega a 60%. O segmento mostra as duas maiores.</li>
+        <li><b>Outros:</b> o fundo não informou carteira suficiente para classificar.</li>
+      </ul>
+    </section>
+    <section class="panel ler">
+      <h2>Dicionário dos indicadores</h2>
+      <p>DY é a sigla que o mercado usa para o rendimento distribuído em relação ao preço da cota. P/VP é o preço da cota dividido pelo valor patrimonial por cota.</p>
+      <div class="tablebox"><table class="dic" id="lDic"></table></div>
+    </section>
+    <section class="panel ler">
+      <h2>Limites</h2>
+      <ul>
+        <li>O informe mensal chega com cerca de 45 dias de atraso. O patrimônio e o P/VP de hoje usam o valor patrimonial de um ou dois meses atrás.</li>
+        <li>Vacância e inadimplência são as que o administrador informa à CVM a cada trimestre, e alguns preenchem mal. Quando o número informado é incoerente, a página mostra um aviso no lugar dele.</li>
+        <li>Fundos que têm imóveis por meio de empresas não listam os imóveis. Nesses casos a participação aparece na carteira, e área, vacância e contratos ficam vazios.</li>
+        <li>O que só existe no relatório gerencial em PDF de cada fundo não está aqui: resultado do mês, reserva acumulada, taxa média da carteira de CRI e nome do inquilino.</li>
+        <li>Um traço na célula quer dizer que não há dado, e nunca que o valor é zero.</li>
+      </ul>
+      <p class="fecho">Informação, não recomendação de investimento.</p>
+    </section>
+  </div>
+  <div class="dica" id="dica" role="status" hidden></div>
+</div>
+
+<script>
+(() => {
+  const SEM = String.fromCharCode(8212);   // marcador de "sem dado" nas células
+  const DADOS = /(^|\.)julianocustodio\.life$/.test(location.hostname) ? "/dados/fundos-imobiliarios/" : "dados/";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const num = v => typeof v === "number" && isFinite(v);
+  const guardado = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+  // tema: claro por padrão; o botão alterna e a escolha fica guardada neste navegador
+  const temaBtn = $("temaBtn");
+  function aplicarTema(escuro) {
+    if (escuro) document.documentElement.setAttribute("data-tema", "escuro"); else document.documentElement.removeAttribute("data-tema");
+    temaBtn.textContent = escuro ? "☀ Tema claro" : "☾ Tema escuro"; temaBtn.setAttribute("aria-pressed", String(escuro));
+  }
+  let temaEscuro = false;
+  try { temaEscuro = localStorage.getItem("tema") === "escuro"; } catch (_) {}
+  aplicarTema(temaEscuro);
+  temaBtn.addEventListener("click", () => {
+    temaEscuro = !temaEscuro; aplicarTema(temaEscuro);
+    try { localStorage.setItem("tema", temaEscuro ? "escuro" : "claro"); } catch (_) {}
+  });
+
+  // ---------- formatos (padrão brasileiro) ----------
+  const nfc = new Map();
+  const nf = (a, b = a) => { const k = a + "-" + b; if (!nfc.has(k)) nfc.set(k, new Intl.NumberFormat("pt-BR", { minimumFractionDigits: a, maximumFractionDigits: b })); return nfc.get(k); };
+  const p1 = (v, d = 1) => { const r = +(v * 100).toFixed(d); return nf(d).format(r === 0 ? 0 : r) + "%"; };
+  const grande = (v, pre) => { const a = Math.abs(v), s = v < 0 ? "-" : "";
+    return s + pre + (a >= 999.5e6 ? nf(1).format(a / 1e9) + " bi" : a >= 999.5e3 ? nf(a >= 99.95e6 ? 0 : 1).format(a / 1e6) + " mi" : a >= 1e3 ? nf(0).format(a / 1e3) + " mil" : nf(0).format(a)); };
+  const F = {
+    brl: v => "R$ " + nf(2).format(v),
+    rc: v => "R$ " + nf(2, 4).format(v),
+    brl0: v => "R$ " + nf(0).format(v),
+    x: v => nf(2).format(v),
+    pct: v => p1(v),
+    pct2: v => p1(v, 2),
+    var: v => (+(v * 100).toFixed(1) > 0 ? "+" : "") + p1(v),
+    g: v => grande(v, "R$ "),
+    n: v => nf(0).format(v),
+    m2: v => nf(0).format(v) + " m²"
+  };
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const dBR = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4)
+    : typeof s === "string" && /^\d{4}-\d{2}$/.test(s) ? MESES[+s.slice(5) - 1] + "/" + s.slice(0, 4) : SEM;
+  const mesCurto = m => MESES[+m.slice(5, 7) - 1] + "/" + m.slice(2, 4);
+  const ACENTOS = new RegExp("[" + String.fromCharCode(768) + "-" + String.fromCharCode(879) + "]", "g");
+  const norm = s => String(s || "").normalize("NFD").replace(ACENTOS, "").toLowerCase();
+
+  // ---------- indicadores: nome, formato e explicação ----------
+  const IND = {
+    p: ["Preço", "brl", "Último preço de fechamento da cota na B3."],
+    pvp: ["P/VP", "x", "Preço da cota dividido pelo valor patrimonial por cota. Abaixo de 1, a cota negocia por menos que o patrimônio informado."],
+    var_dia: ["Var. dia", "var", "Variação da cota no último pregão."],
+    var_mes: ["Var. mês", "var", "Variação da cota no mês, corrigida por desdobramento."],
+    var_ano: ["Var. ano", "var", "Variação da cota no ano, corrigida por desdobramento."],
+    var_12m: ["Var. 12m", "var", "Variação da cota em 12 meses, sem contar os rendimentos."],
+    ret12: ["Retorno 12m", "var", "Variação da cota em 12 meses somada aos rendimentos pagos no período."],
+    max52: ["Máxima 12m", "brl", "Maior preço da cota nos últimos 12 meses."],
+    min52: ["Mínima 12m", "brl", "Menor preço da cota nos últimos 12 meses."],
+    queda_max: ["Queda da máxima", "var", "Distância entre o preço atual e a máxima de 12 meses."],
+    liq: ["Liquidez", "g", "Volume médio negociado por dia nos últimos 21 pregões."],
+    neg: ["Negócios por dia", "n", "Número médio de negócios por dia nos últimos 21 pregões."],
+    pregoes30: ["Pregões com negócio", "n", "Em quantos pregões dos últimos 30 dias houve negócio com a cota."],
+    dy12: ["DY 12m", "pct", "Rendimentos pagos nos últimos 12 meses divididos pelo preço atual."],
+    rend: ["Último rend.", "rc", "Último rendimento por cota."],
+    dy_ult: ["DY último x 12", "pct", "Último rendimento multiplicado por 12 e dividido pelo preço atual."],
+    rend12: ["Rend. 12m", "rc", "Soma dos rendimentos por cota nos últimos 12 meses."],
+    rend_meses: ["Meses com rend.", "n", "Em quantos dos últimos 12 meses houve pagamento de rendimento."],
+    rend_var: ["Último x média", "var", "Último rendimento comparado com a média dos 12 meses."],
+    dy12_vp: ["DY 12m s/ patrimônio", "pct", "Rendimentos de 12 meses divididos pelo valor patrimonial por cota."],
+    amort12: ["Amortização 12m", "rc", "Amortizações por cota em 12 meses. Amortização é devolução de capital e fica fora do rendimento."],
+    res_cota: ["Resultado/cota (tri)", "rc", "Resultado financeiro do último trimestre, por cota."],
+    decl_cota: ["Rend. declarado/cota (tri)", "rc", "Rendimento declarado no último trimestre, por cota."],
+    payout: ["Distribuído s/ resultado", "pct", "Rendimento declarado no trimestre dividido pelo resultado financeiro. Acima de 100%, o fundo distribuiu mais do que gerou no período."],
+    vm: ["Valor de mercado", "g", "Preço da cota multiplicado pelo número de cotas."],
+    pl: ["Patrimônio", "g", "Patrimônio líquido do último informe mensal."],
+    vp: ["VP por cota", "brl", "Valor patrimonial por cota, do último informe mensal."],
+    cotas: ["Cotas", "n", "Número de cotas emitidas."],
+    cotistas: ["Cotistas", "n", "Número de cotistas no último informe mensal."],
+    cotistas_12m: ["Cotistas, var. 12m", "var", "Variação do número de cotistas em 12 meses."],
+    rent_patr12: ["Rent. patrimonial 12m", "var", "Retorno em 12 meses pela cota patrimonial, com os rendimentos."],
+    n_imoveis: ["Imóveis", "n", "Quantidade de imóveis informada no trimestre."],
+    abl: ["Área", "m2", "Área dos imóveis de renda prontos, em metros quadrados."],
+    vacancia: ["Vacância", "pct", "Parte da área sem inquilino, ponderada pela área, como o administrador informa à CVM."],
+    inadimplencia: ["Inadimplência", "pct", "Parte da receita em atraso, ponderada pela receita de cada imóvel."],
+    maior_imovel: ["Maior imóvel", "pct", "Peso do maior imóvel na receita do fundo."],
+    vm_m2: ["Valor de mercado/m²", "brl0", "Valor de mercado do fundo dividido pela área dos imóveis."],
+    vp_m2: ["Patrimônio/m²", "brl0", "Patrimônio do fundo dividido pela área dos imóveis."],
+    aluguel_m2: ["Aluguel/m²", "brl", "Aluguel mensal recebido por metro quadrado."],
+    venc_12m: ["Contratos vencendo em 12m", "pct", "Parte da receita com contrato que vence em até 12 meses."],
+    venc_36m: ["Contratos acima de 36m", "pct", "Parte da receita com contrato que vence depois de 36 meses."],
+    idx_ipca: ["Reajuste por IPCA", "pct", "Parte da receita com contrato reajustado pelo IPCA."],
+    idx_igpm: ["Reajuste por IGP-M", "pct", "Parte da receita com contrato reajustado pelo IGP-M."],
+    pct_imoveis: ["% em imóveis", "pct", "Parte do ativo em imóveis."],
+    pct_papel: ["% em recebíveis", "pct", "Parte do ativo em recebíveis imobiliários, como CRI."],
+    pct_fii: ["% em cotas de fundos", "pct", "Parte do ativo em cotas de outros fundos imobiliários."],
+    pct_outros: ["% em outros ativos", "pct", "Parte do ativo em outros ativos financeiros."],
+    caixa: ["Caixa", "pct", "Parte do ativo em caixa e aplicações de liquidez."],
+    n_cri: ["CRIs na carteira", "n", "Quantidade de CRIs na carteira."],
+    n_fii: ["Fundos na carteira", "n", "Quantidade de fundos imobiliários na carteira."],
+    maior_ativo: ["Maior ativo financeiro", "pct", "Maior ativo financeiro da carteira, sobre o patrimônio."],
+    taxa12: ["Taxa de administração 12m", "pct2", "Taxa de administração paga em 12 meses, sobre o patrimônio."],
+    alav: ["Alavancagem", "pct", "Obrigações por compra de imóveis e por securitização, divididas pelo ativo."],
+    passivo_pl: ["Passivo/patrimônio", "pct", "Passivo total dividido pelo patrimônio líquido."]
+  };
+  const GRUPOS = [
+    ["Preço", ["p", "pvp", "var_dia", "var_mes", "var_ano", "var_12m", "ret12", "max52", "min52", "queda_max", "liq", "neg", "pregoes30"]],
+    ["Rendimento", ["dy12", "rend", "dy_ult", "rend12", "rend_meses", "rend_var", "dy12_vp", "amort12", "res_cota", "decl_cota", "payout"]],
+    ["Patrimônio", ["vm", "pl", "vp", "cotas", "cotistas", "cotistas_12m", "rent_patr12"]],
+    ["Imóveis e contratos", ["n_imoveis", "abl", "vacancia", "inadimplencia", "maior_imovel", "vm_m2", "vp_m2", "aluguel_m2", "venc_12m", "venc_36m", "idx_ipca", "idx_igpm"]],
+    ["Carteira", ["pct_imoveis", "pct_papel", "pct_fii", "pct_outros", "caixa", "n_cri", "n_fii", "maior_ativo"]],
+    ["Custos e dívida", ["taxa12", "alav", "passivo_pl"]]
+  ];
+  const COLS_PADRAO = ["tipo", "p", "pvp", "dy12", "rend", "liq", "vm", "vacancia", "var_12m"];
+  const FILTRAVEIS = ["pvp", "dy12", "dy_ult", "vm", "pl", "cotistas", "vacancia", "inadimplencia", "alav", "queda_max", "var_12m", "ret12", "taxa12", "payout", "vm_m2", "aluguel_m2", "venc_12m", "caixa"];
+  const TIPOS = ["Tijolo", "Papel", "Fundo de fundos", "Misto", "Outros"];
+  const LIQS = [[0, "Sem mínimo"], [1e5, "R$ 100 mil"], [5e5, "R$ 500 mil"], [1e6, "R$ 1 milhão"], [5e6, "R$ 5 milhões"]];
+  const ehPct = k => /^(pct|var)/.test(IND[k][1]);
+  const escala = k => ehPct(k) ? 100 : IND[k][1] === "g" ? 1e-6 : 1;                 // unidade em que o usuário digita o filtro
+  const unidade = k => ehPct(k) ? "%" : IND[k][1] === "g" ? "R$ milhões" : /^(brl|rc)/.test(IND[k][1]) ? "R$" : "";
+  const fmt = (k, v) => num(v) ? F[IND[k][1]](v) : SEM;
+  const cor = (k, v) => IND[k][1] === "var" && num(v) ? (v >= 0.0005 ? "pos-ok" : v <= -0.0005 ? "neg-ok" : "") : "";
+  const PRONTOS = [
+    { nome: "Desconto com renda", desc: "P/VP até 0,95 e DY de 12 meses a partir de 10%.", tipos: [], liq: 5e5, fx: [["pvp", "", "0.95"], ["dy12", "10", ""]] },
+    { nome: "Tijolo com vacância baixa", desc: "Fundos de tijolo com vacância informada de até 5%.", tipos: ["Tijolo"], liq: 5e5, fx: [["vacancia", "", "5"]] },
+    { nome: "Papel perto do patrimonial", desc: "Fundos de papel com P/VP entre 0,90 e 1,02.", tipos: ["Papel"], liq: 5e5, fx: [["pvp", "0.9", "1.02"]] },
+    { nome: "Grandes e líquidos", desc: "Fundos com pelo menos R$ 5 milhões negociados por dia.", tipos: [], liq: 5e6, fx: [] }
+  ];
+
+  // ---------- estado ----------
+  const st = {
+    v: "screener", f: "",
+    s: { q: "", tipos: [], seg: "", liq: 5e5, fx: [], k: "liq", d: -1 },
+    r: { liq: 1e6, tipo: "", doze: true, exc: true }
+  };
+  let cols = guardado("fiiColunas", COLS_PADRAO); if (!Array.isArray(cols)) cols = COLS_PADRAO.slice();
+  cols = cols.filter(k => k === "tipo" || IND[k]);
+  let parte = guardado("fiiParte", "ind") === "graf" ? "graf" : "ind";
+  let periodo = [2, 5, 0].includes(guardado("fiiPeriodo", 5)) ? guardado("fiiPeriodo", 5) : 5;
+  let verTodos = false;
+
+  // ---------- dados ----------
+  let FUNDOS = [], MAPA = new Map(), AT = {}, falhou = false;
+  const cacheF = new Map();
+  const grupoDe = t => [...t].reduce((s, c) => s + c.charCodeAt(0), 0) % 10;
+  const baixarF = g => { if (!cacheF.has(g)) cacheF.set(g, fetch(DADOS + "fichas/" + g + ".json").then(r => r.ok ? r.json() : null).catch(() => null)); return cacheF.get(g); };
+  fetch(DADOS + "dados.json").then(r => { if (!r.ok) throw new Error("dados.json: " + r.status); return r.json(); }).then(j => {
+    FUNDOS = (j.fundos || []).filter(f => f && f.t); AT = j.atualizado || {};
+    MAPA = new Map(FUNDOS.map(f => [f.t, f]));
+    $("fLista").innerHTML = FUNDOS.map(f => `<option value="${esc(f.t)}">${esc(f.nome || "")}${f.gestor ? " · " + esc(f.gestor) : ""}</option>`).join("");
+    const partes = [];
+    if (AT.cotacao) partes.push("Cotações de " + dBR(AT.cotacao));
+    if (AT.informe_mensal) partes.push("Informe mensal de " + dBR(AT.informe_mensal));
+    if (AT.trimestral) partes.push("Trimestral de " + dBR(AT.trimestral));
+    partes.push(AT.avisos ? "Avisos de rendimento até " + dBR(AT.avisos) : "Avisos de rendimento ainda sem coleta");
+    $("fonte").innerHTML = partes.map(esc).join(" · ");
+    render();
+  }).catch(e => { console.error(e); falhou = true; $("fonte").textContent = "Não foi possível carregar os dados."; render(); });
+
+  // a lista de fundos pode ser mais larga que a coluna central: cresce até caber a tabela, no limite da tela
+  function alargarListas() {
+    const col = document.querySelector(".wrap").clientWidth, tela = document.documentElement.clientWidth - 40;
+    for (const el of document.querySelectorAll(".sai")) {
+      el.style.marginLeft = el.style.marginRight = "";
+      if (!el.offsetParent || tela <= col) continue;
+      const t = el.querySelector("table"); if (!t) continue;
+      const quer = Math.min(Math.max(col, t.scrollWidth + (el.offsetWidth - el.clientWidth) + 2), tela);
+      if (quer > col) el.style.marginLeft = el.style.marginRight = -(quer - col) / 2 + "px";   // margem negativa: a caixa cresce sem empurrar os vizinhos
+    }
+  }
+  addEventListener("resize", () => alargarListas());
+
+  function render() {
+    for (const v of ["screener", "ranking", "ficha", "ler"]) $("v-" + v).hidden = v !== st.v;
+    document.querySelectorAll(".aba").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === st.v)));
+    if (st.v === "screener") renderScreener(); else if (st.v === "ranking") renderRanking(); else if (st.v === "ficha") renderFicha(); else renderLer();
+    alargarListas();
+    gravarHash();
+  }
+  const abrirFicha = t => { st.v = "ficha"; st.f = t; verTodos = false; render(); $("abas").scrollIntoView({ block: "start" }); };
+  const celCodigo = f => `<a class="tkl" href="#v=ficha&f=${esc(f.t)}" data-f="${esc(f.t)}">${esc(f.t)}</a><small title="${esc(f.nome || "")}">${esc(f.nome || "")}</small>`;
+  const celTipo = f => `${esc(f.tipo || SEM)}${f.seg && f.seg !== f.tipo ? `<small>${esc(f.seg)}</small>` : ""}`;
+
+  // ---------- screener ----------
+  let fxFeito = false, colsFeito = false, listaAtual = [];
+  const prontoAtivo = () => PRONTOS.findIndex(p => !st.s.q && !st.s.seg && st.s.liq === p.liq &&
+    st.s.tipos.slice().sort().join() === p.tipos.slice().sort().join() &&
+    st.s.fx.filter(x => x.min !== "" || x.max !== "").map(x => [x.k, +x.min || "", +x.max || ""].join(":")).sort().join() === p.fx.map(x => [x[0], +x[1] || "", +x[2] || ""].join(":")).sort().join());
+  function renderControlesS() {
+    const s = st.s;
+    if ($("sBusca") !== document.activeElement) $("sBusca").value = s.q;
+    $("sTipos").innerHTML = TIPOS.map(t => `<button type="button" data-tipo="${esc(t)}" aria-pressed="${s.tipos.includes(t)}">${esc(t)}</button>`).join("");
+    $("sLiq").innerHTML = LIQS.map(([v, r]) => `<button type="button" data-liq="${v}" aria-pressed="${s.liq === v}">${r}</button>`).join("");
+    const segs = [...new Set(FUNDOS.filter(f => !s.tipos.length || s.tipos.includes(f.tipo)).map(f => f.seg).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    if (s.seg && !segs.includes(s.seg)) s.seg = "";
+    $("sSeg").innerHTML = `<option value="">Todos</option>` + segs.map(x => `<option${x === s.seg ? " selected" : ""}>${esc(x)}</option>`).join("");
+    const at = prontoAtivo(), el = $("sProntos");
+    if (!el.dataset.feito) { el.dataset.feito = "1"; el.insertAdjacentHTML("beforeend", PRONTOS.map((p, i) => `<button class="receita" type="button" data-pronto="${i}" title="${esc(p.desc)}">${esc(p.nome)}</button>`).join("")); }
+    el.querySelectorAll(".receita").forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+    if (!fxFeito) {
+      fxFeito = true;
+      $("fxLista").innerHTML = s.fx.map((x, i) => `<div class="fx">
+        <select data-fx="${i}" data-campo="k" aria-label="Indicador">${FILTRAVEIS.map(k => `<option value="${k}"${x.k === k ? " selected" : ""}>${esc(IND[k][0])}</option>`).join("")}</select>
+        <span>de</span><input type="number" step="any" data-fx="${i}" data-campo="min" value="${esc(x.min)}" placeholder="mínimo" aria-label="Valor mínimo">
+        <span>até</span><input type="number" step="any" data-fx="${i}" data-campo="max" value="${esc(x.max)}" placeholder="máximo" aria-label="Valor máximo">
+        <span class="un">${esc(unidade(x.k))}</span>
+        <button class="btn" type="button" data-fxrm="${i}" aria-label="Remover filtro">×</button></div>`).join("") ||
+        `<span class="hint">Nenhum filtro por indicador. Use um filtro pronto ou adicione o seu.</span>`;
+    }
+    if (!colsFeito) {
+      colsFeito = true;
+      $("sCols").innerHTML = `<div class="grupo"><b>Cadastro</b><label><input type="checkbox" data-col="tipo"${cols.includes("tipo") ? " checked" : ""}> Tipo e segmento</label></div>` +
+        GRUPOS.map(([g, ks]) => `<div class="grupo"><b>${esc(g)}</b>${ks.map(k => `<label title="${esc(IND[k][2])}"><input type="checkbox" data-col="${k}"${cols.includes(k) ? " checked" : ""}> ${esc(IND[k][0])}</label>`).join("")}</div>`).join("") +
+        `<div><button class="btn" type="button" id="sColsPadrao">Voltar às colunas padrão</button></div>`;
+    }
+  }
+  function listaS() {
+    const s = st.s, q = norm(s.q.trim());
+    const faixas = s.fx.filter(x => IND[x.k] && (x.min !== "" || x.max !== ""));
+    const L = FUNDOS.filter(f => (f.liq || 0) >= s.liq && (!s.tipos.length || s.tipos.includes(f.tipo)) && (!s.seg || f.seg === s.seg) &&
+      (!q || norm(f.t + " " + (f.nome || "") + " " + (f.gestor || "")).includes(q)) &&
+      faixas.every(x => { if (!num(f[x.k])) return false; const u = +(f[x.k] * escala(x.k)).toFixed(6); return (x.min === "" || u >= +x.min) && (x.max === "" || u <= +x.max); }));
+    const txt = { t: f => f.t, tipo: f => (f.tipo || "") + " " + (f.seg || "") };
+    L.sort((a, b) => {
+      if (txt[s.k]) return s.d * txt[s.k](a).localeCompare(txt[s.k](b), "pt-BR");
+      const x = a[s.k], y = b[s.k], nx = !num(x), ny = !num(y);
+      return nx && ny ? a.t.localeCompare(b.t) : nx ? 1 : ny ? -1 : (s.d * (x - y) || a.t.localeCompare(b.t));
+    });
+    return L;
+  }
+  function renderTabelaS() {
+    const s = st.s, el = $("sTab"), L = listaAtual = listaS();
+    $("sCont").textContent = `${nf(0).format(L.length)} de ${nf(0).format(FUNDOS.length)} fundos`;
+    const th = (k, nome, tip, l) => `<th class="${l ? "l " : ""}${s.k === k ? "ord" : ""}" data-k="${k}" title="${esc(tip)} Clique para ordenar." aria-sort="${s.k === k ? (s.d > 0 ? "ascending" : "descending") : "none"}">${esc(nome)}<span class="seta" aria-hidden="true">${s.k === k ? (s.d > 0 ? "▲" : "▼") : "↕"}</span></th>`;
+    el.innerHTML = `<thead><tr>${th("t", "Código", "Código de negociação e nome do fundo.", 1)}` +
+      cols.map(k => k === "tipo" ? th("tipo", "Tipo / Segmento", "Tipo do fundo e segmento.", 1) : th(k, IND[k][0], IND[k][2])).join("") + `</tr></thead><tbody>` +
+      (L.length ? L.map(f => `<tr data-f="${esc(f.t)}"><td class="l tk">${celCodigo(f)}</td>` +
+        cols.map(k => k === "tipo" ? `<td class="l tipo${s.k === k ? " ordc" : ""}">${celTipo(f)}</td>`
+          : `<td class="${cor(k, f[k])}${s.k === k ? " ordc" : ""}"${k === "vacancia" && f.vac_obs ? ` title="${esc(f.vac_obs)}"` : ""}>${fmt(k, f[k])}</td>`).join("") + `</tr>`).join("")
+        : `<tr><td class="vazio" colspan="${cols.length + 1}">${falhou ? "Sem dados." : FUNDOS.length ? "Nenhum fundo passa nesses filtros. Afrouxe um deles." : "Carregando…"}</td></tr>`) + `</tbody>`;
+    alargarListas();
+  }
+  function renderScreener() { renderControlesS(); renderTabelaS(); }
+  const mudouS = () => { renderControlesS(); renderTabelaS(); gravarHash(); };
+  $("sTab").addEventListener("click", e => {
+    const h = e.target.closest("th");
+    if (h) { const k = h.dataset.k, s = st.s; if (s.k === k) s.d = -s.d; else { s.k = k; s.d = ["t", "tipo"].includes(k) ? 1 : -1; } renderTabelaS(); gravarHash(); return; }
+    const tr = e.target.closest("tr[data-f]"); if (tr) { e.preventDefault(); abrirFicha(tr.dataset.f); }
+  });
+  $("sBusca").addEventListener("input", e => { st.s.q = e.target.value; renderTabelaS(); gravarHash(); });
+  $("sTipos").addEventListener("click", e => { const b = e.target.closest("[data-tipo]"); if (!b) return; const t = b.dataset.tipo, s = st.s; s.tipos = s.tipos.includes(t) ? s.tipos.filter(x => x !== t) : [...s.tipos, t]; mudouS(); });
+  $("sLiq").addEventListener("click", e => { const b = e.target.closest("[data-liq]"); if (!b) return; st.s.liq = +b.dataset.liq; mudouS(); });
+  $("sSeg").addEventListener("change", e => { st.s.seg = e.target.value; mudouS(); });
+  $("sProntos").addEventListener("click", e => {
+    const b = e.target.closest("[data-pronto]"); if (!b) return; const p = PRONTOS[+b.dataset.pronto], s = st.s;
+    s.q = ""; s.seg = ""; s.tipos = p.tipos.slice(); s.liq = p.liq; s.fx = p.fx.map(([k, min, max]) => ({ k, min, max })); fxFeito = false; mudouS();
+  });
+  $("fxAdd").addEventListener("click", () => { st.s.fx.push({ k: FILTRAVEIS.find(k => !st.s.fx.some(x => x.k === k)) || "pvp", min: "", max: "" }); fxFeito = false; mudouS(); });
+  $("fxLista").addEventListener("input", e => {
+    const i = e.target.dataset.fx; if (i === undefined) return;
+    st.s.fx[+i][e.target.dataset.campo] = e.target.value;
+    if (e.target.dataset.campo === "k") e.target.parentNode.querySelector(".un").textContent = unidade(e.target.value);
+    $("sProntos").querySelectorAll(".receita").forEach((b, j) => b.setAttribute("aria-pressed", String(j === prontoAtivo())));
+    renderTabelaS(); gravarHash();
+  });
+  $("fxLista").addEventListener("click", e => { const b = e.target.closest("[data-fxrm]"); if (!b) return; st.s.fx.splice(+b.dataset.fxrm, 1); fxFeito = false; mudouS(); });
+  $("sLimpar").addEventListener("click", () => { Object.assign(st.s, { q: "", tipos: [], seg: "", liq: 5e5, fx: [] }); fxFeito = false; $("sBusca").value = ""; mudouS(); });
+  $("sCols").addEventListener("change", e => {
+    const k = e.target.dataset.col; if (!k) return;
+    cols = e.target.checked ? [...cols.filter(x => x !== k), k] : cols.filter(x => x !== k);
+    guardar("fiiColunas", cols); renderTabelaS();
+  });
+  $("sCols").addEventListener("click", e => { if (e.target.id !== "sColsPadrao") return; cols = COLS_PADRAO.slice(); guardar("fiiColunas", cols); colsFeito = false; renderControlesS(); renderTabelaS(); });
+  document.addEventListener("click", e => { const box = $("sColsBox"); if (box.open && !box.contains(e.target)) box.open = false; });
+  // exportar: separador ponto e vírgula e vírgula decimal, como o Excel brasileiro espera
+  $("sCsv").addEventListener("click", () => {
+    const ks = cols.filter(k => k !== "tipo"), n = (k, v) => num(v) ? String(ehPct(k) ? +(v * 100).toFixed(2) : v).replace(".", ",") : "";
+    const linhas = [["Código", "Nome", "Tipo", "Segmento", "Gestor", ...ks.map(k => IND[k][0] + (ehPct(k) ? " (%)" : ""))]];
+    for (const f of listaAtual) linhas.push([f.t, f.nome || "", f.tipo || "", f.seg || "", f.gestor || "", ...ks.map(k => n(k, f[k]))]);
+    const texto = linhas.map(l => l.map(c => /[;"\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join(";")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([String.fromCharCode(65279) + texto], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `fundos-imobiliarios-${AT.cotacao || "lista"}.csv`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    const m = $("sMsg"), t = `${listaAtual.length} fundos no arquivo.`; m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ""; }, 3500);
+  });
+
+  // ---------- ranking: posição no P/VP mais posição no DY de 12 meses ----------
+  function rodarRanking() {
+    const r = st.r, funil = [["Fundos na base", FUNDOS.length]];
+    let L = FUNDOS;
+    if (r.liq > 0) { L = L.filter(f => (f.liq || 0) >= r.liq); funil.push(["Com liquidez mínima", L.length]); }
+    if (r.tipo) { L = L.filter(f => f.tipo === r.tipo); funil.push([r.tipo, L.length]); }
+    L = L.filter(f => num(f.pvp) && f.pvp > 0 && num(f.dy12)); funil.push(["Com P/VP e DY de 12 meses", L.length]);
+    if (r.doze) { L = L.filter(f => f.rend_meses >= 10); funil.push(["Com 12 meses de rendimento", L.length]); }
+    if (r.exc) { L = L.filter(f => f.pvp >= 0.5); funil.push(["P/VP a partir de 0,5", L.length]); }
+    const posicao = (ordem) => { const m = new Map(); L.slice().sort(ordem).forEach((f, i) => m.set(f.t, i + 1)); return m; };
+    const pP = posicao((a, b) => a.pvp - b.pvp || b.dy12 - a.dy12), pD = posicao((a, b) => b.dy12 - a.dy12 || a.pvp - b.pvp);
+    const linhas = L.map(f => ({ f, pp: pP.get(f.t), pd: pD.get(f.t), soma: pP.get(f.t) + pD.get(f.t) })).sort((x, y) => x.soma - y.soma || x.pp - y.pp);
+    return { funil, linhas };
+  }
+  function renderRanking() {
+    const r = st.r;
+    if (!$("rLiq").options.length) {
+      $("rLiq").innerHTML = LIQS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+      $("rTipo").innerHTML = `<option value="">Todos</option>` + TIPOS.map(t => `<option>${esc(t)}</option>`).join("");
+    }
+    $("rLiq").value = String(r.liq); $("rTipo").value = r.tipo; $("rDoze").checked = r.doze; $("rExc").checked = r.exc;
+    const el = $("rTab");
+    if (!FUNDOS.length) { el.innerHTML = `<tbody><tr><td class="vazio">${falhou ? "Sem dados." : "Carregando…"}</td></tr></tbody>`; return; }
+    const { funil, linhas } = rodarRanking();
+    $("rFunil").innerHTML = funil.map(([t, v]) => `<span>${esc(t)}: <b class="num">${v}</b></span>`).join("");
+    el.innerHTML = `<thead><tr><th class="l">Posição e código</th><th class="l">Tipo</th><th title="${esc(IND.pvp[2])}">P/VP</th><th>Posição</th><th title="${esc(IND.dy12[2])}">DY 12m</th><th>Posição</th><th title="Soma das duas posições. A menor lidera.">Soma</th><th title="${esc(IND.liq[2])}">Liquidez</th></tr></thead><tbody>` +
+      (linhas.length ? linhas.map((x, i) => `<tr class="${i < 10 ? "top" : ""}" data-f="${esc(x.f.t)}"><td class="l tk"><span class="pos">${i + 1}</span><span style="display:inline-block;vertical-align:middle">${celCodigo(x.f)}</span></td>` +
+        `<td class="l tipo">${celTipo(x.f)}</td><td>${fmt("pvp", x.f.pvp)}</td><td class="pp">${x.pp}º</td><td>${fmt("dy12", x.f.dy12)}</td><td class="pp">${x.pd}º</td><td><b>${x.soma}</b></td><td>${fmt("liq", x.f.liq)}</td></tr>`).join("")
+        : `<tr><td class="vazio" colspan="8">Nenhum fundo passa nesses controles. Afrouxe um deles.</td></tr>`) + `</tbody>`;
+  }
+  $("rTab").addEventListener("click", e => { const tr = e.target.closest("tr[data-f]"); if (tr) { e.preventDefault(); abrirFicha(tr.dataset.f); } });
+  $("rLiq").addEventListener("change", e => { st.r.liq = +e.target.value; render(); });
+  $("rTipo").addEventListener("change", e => { st.r.tipo = e.target.value; render(); });
+  $("rDoze").addEventListener("change", e => { st.r.doze = e.target.checked; render(); });
+  $("rExc").addEventListener("change", e => { st.r.exc = e.target.checked; render(); });
+
+  // ---------- ficha do fundo ----------
+  function renderFicha() {
+    const corpo = $("fCorpo");
+    if (!FUNDOS.length) { corpo.innerHTML = `<p class="hint">${falhou ? "Sem dados." : "Carregando…"}</p>`; return; }
+    let f = MAPA.get(st.f);
+    if (!f) { f = MAPA.get("HGLG11") || FUNDOS[0]; st.f = f.t; }
+    const busca = $("fBusca"); if (document.activeElement !== busca) busca.value = f.t;
+    const dt = (rot, tip) => tip ? `<dt data-exp="${esc(rot + ": " + tip)}" title="${esc(tip)}">${esc(rot)}</dt>` : `<dt>${esc(rot)}</dt>`;
+    const li = (k, rot) => dt(rot || IND[k][0], IND[k][2]) + `<dd class="${cor(k, f[k])}">${fmt(k, f[k])}</dd>`;
+    const lt = (rot, val, tip) => dt(rot, tip) + `<dd>${val}</dd>`;
+    const quadro = (tit, sub, linhas) => `<section class="ficha"><h3>${esc(tit)}</h3><p class="sub">${esc(sub)}</p><dl>${linhas.join("")}</dl></section>`;
+    const kpi = (rot, val, tip) => `<div class="kpi" title="${esc(tip)}"><span>${esc(rot)}</span><b>${val}</b></div>`;
+    const avisos = [];
+    if (num(f.pl) && f.pl < 0) avisos.push("Patrimônio líquido negativo no último informe. O P/VP e os indicadores sobre o patrimônio perdem o sentido para este fundo.");
+    if ((f.liq || 0) < 1e5) avisos.push("Negociação baixa: menos de R$ 100 mil por dia, em média.");
+    if (f.publico && !/GERAL/i.test(f.publico)) avisos.push("Fundo destinado a " + f.publico.toLowerCase().replace("investidor ", "investidores ").replace("qualificado", "qualificados").replace("profissional", "profissionais") + ".");
+    if (AT.informe_mensal && f.mes_informe && f.mes_informe < AT.informe_mensal) avisos.push(`O último informe mensal deste fundo é de ${dBR(f.mes_informe)}, anterior ao da maioria dos fundos (${dBR(AT.informe_mensal)}).`);
+    let html = `<section class="emp-topo"><div class="emp-nome"><div class="emp-linha"><span class="tkg">${esc(f.t)}</span><span class="np">${esc(f.nome || "")}</span></div>` +
+      `<span class="rz"><b>${esc(f.tipo || SEM)}</b>${f.seg && f.seg !== f.tipo ? " · " + esc(f.seg) : ""}${f.gestao ? " · gestão " + esc(f.gestao.toLowerCase()) : ""}</span>` +
+      `<span class="rz">Gestor: <b>${esc(f.gestor || SEM)}</b> · Administrador: <b>${esc(f.adm || SEM)}</b></span></div>` +
+      `<div class="emp-preco"><div class="v">${fmt("p", f.p)}</div>` +
+      `<div class="hint"><span class="${cor("var_dia", f.var_dia)}">${fmt("var_dia", f.var_dia)} no dia</span> · fechamento de ${dBR(f.data)}</div></div></section>`;
+    if (avisos.length) html += `<section class="avisos" aria-label="Pontos de atenção">${avisos.map(x => `<div class="aviso">${esc(x)}</div>`).join("")}</section>`;
+    html += `<section class="kpis">` + kpi("P/VP", fmt("pvp", f.pvp), IND.pvp[2]) + kpi("DY 12 meses", fmt("dy12", f.dy12), IND.dy12[2]) + kpi("Último rendimento", fmt("rend", f.rend), IND.rend[2]) +
+      kpi("Valor de mercado", fmt("vm", f.vm), IND.vm[2]) + kpi("Liquidez por dia", fmt("liq", f.liq), IND.liq[2]) +
+      (num(f.vacancia) ? kpi("Vacância", fmt("vacancia", f.vacancia), IND.vacancia[2]) : kpi("Cotistas", fmt("cotistas", f.cotistas), IND.cotistas[2])) + `</section>`;
+    html += `<div><div class="seg eaba" role="group" aria-label="Parte da ficha"><button type="button" data-parte="ind" aria-pressed="${parte === "ind"}">Indicadores</button><button type="button" data-parte="graf" aria-pressed="${parte === "graf"}">Gráficos</button></div></div>`;
+    if (parte === "ind") {
+      const q = [
+        quadro("Preço", "Cotação e negociação", [li("p"), li("pvp"), li("var_dia", "Variação no dia"), li("var_mes", "Variação no mês"), li("var_ano", "Variação no ano"), li("var_12m", "Variação em 12 meses"),
+          li("ret12", "Retorno em 12 meses"), li("max52", "Máxima de 12 meses"), li("min52", "Mínima de 12 meses"), li("queda_max"), li("liq", "Liquidez por dia")]),
+        quadro("Rendimento", "O que o fundo paga por cota", [li("rend", "Último rendimento"), lt("Data-base", dBR(f.rend_base)), lt("Pagamento", dBR(f.rend_pag)), li("dy12", "DY 12 meses"), li("dy_ult"),
+          li("rend12", "Soma em 12 meses"), lt("Meses com pagamento", num(f.rend_meses) ? f.rend_meses + " de 12" : SEM, IND.rend_meses[2]), li("rend_var", "Último contra a média"),
+          ...(num(f.amort12) ? [li("amort12")] : []), ...(f.rend_fonte === "informe" ? [`<p class="nota calma">Rendimento estimado pelo informe mensal.</p>`] : [])]),
+        quadro("Patrimônio", "Tamanho do fundo e base de cotistas", [li("vm"), li("pl", "Patrimônio líquido"), li("vp", "Valor patrimonial por cota"), li("cotas"), li("cotistas"), li("cotistas_12m", "Cotistas, variação em 12 meses"),
+          li("rent_patr12"), lt("Informe mensal", dBR(f.mes_informe)), lt("Início do fundo", dBR(f.inicio))]),
+        quadro("Resultado do trimestre", f.tri ? "Trimestre encerrado em " + dBR(f.tri) : "Último trimestre informado", [li("res_cota", "Resultado por cota"), li("decl_cota", "Rendimento declarado por cota"), li("payout", "Distribuído sobre o resultado")]),
+        quadro("Dívida e custos", "Obrigações, caixa e taxa", [li("alav"), li("passivo_pl", "Passivo sobre o patrimônio"), li("caixa", "Caixa, sobre o ativo"), li("taxa12", "Taxa de administração em 12 meses")]),
+        quadro("Carteira", "Como o ativo está dividido", [li("pct_imoveis", "Imóveis"), li("pct_papel", "Recebíveis"), li("pct_fii", "Cotas de fundos"), li("pct_outros", "Outros ativos"), li("n_cri"), li("n_fii"), li("maior_ativo")])
+      ];
+      if (num(f.n_imoveis) || num(f.abl)) q.push(quadro("Imóveis", "Informe trimestral" + (f.tri ? " de " + dBR(f.tri) : ""), [li("n_imoveis", "Quantidade"), li("abl"),
+        ...(f.vac_obs ? [`<p class="nota">Vacância: ${esc(f.vac_obs)}</p>`] : [li("vacancia")]), li("inadimplencia"), li("vm_m2", "Valor de mercado por m²"), li("vp_m2", "Valor patrimonial por m²"), li("aluguel_m2", "Aluguel por m²"), li("maior_imovel")]));
+      if (["venc_12m", "venc_36m", "idx_ipca", "idx_igpm"].some(k => num(f[k]))) q.push(quadro("Contratos", "Prazos e reajuste dos aluguéis, pela receita", [li("venc_12m", "Vencendo em 12 meses"), li("venc_36m", "Vencendo depois de 36 meses"), li("idx_ipca"), li("idx_igpm")]));
+      html += `<div class="fichas">${q.join("")}</div><div class="vista" id="fDet"><p class="hint">Carregando os detalhes do fundo…</p></div>`;
+    } else html += `<section class="panel" id="fGraf"><p class="hint">Carregando o histórico…</p></section>`;
+    corpo.innerHTML = html;
+    const alvo = f.t, p0 = parte;
+    baixarF(grupoDe(f.t)).then(pac => {
+      if (st.v !== "ficha" || st.f !== alvo || parte !== p0) return;
+      const d = pac && pac[alvo] ? pac[alvo] : null;
+      if (p0 === "ind") detalhes(f, d); else graficos(f, d);
+    });
+  }
+  const COMP = [["imoveis", "Imóveis", "--c1"], ["papel", "Recebíveis", "--c2"], ["fii", "Cotas de fundos", "--c3"], ["outros", "Outros ativos", "--c4"], ["caixa", "Caixa", "--c5"], ["receber", "A receber", "--c6"]];
+  const VENC = [["ate12", "Até 12 meses"], ["de12a24", "De 12 a 24 meses"], ["de24a36", "De 24 a 36 meses"], ["acima36", "Acima de 36 meses"], ["indet", "Prazo indeterminado"]];
+  const barras = itens => { const mx = Math.max(...itens.map(i => i[1]), 0) || 1;
+    return `<div class="barras">${itens.map(([r, v]) => `<span class="rot" title="${esc(r)}">${esc(r)}</span><span class="tr"><i style="width:${Math.max(0, Math.min(100, v / mx * 100)).toFixed(1)}%"></i></span><b>${F.pct(v)}</b>`).join("")}</div>`; };
+  function detalhes(f, d) {
+    const el = $("fDet"); if (!el) return;
+    if (!d) { el.innerHTML = `<p class="hint">Não foi possível carregar os detalhes deste fundo.</p>`; return; }
+    let html = "";
+    // composição do ativo: barra horizontal empilhada
+    const c = d.composicao || {}, itens = COMP.map(([k, r, v]) => [r, num(c[k]) && c[k] > 0 ? c[k] : 0, v]).filter(x => x[1] > 0), tot = itens.reduce((s, x) => s + x[1], 0);
+    if (tot > 0) html += `<section class="panel"><h2>Composição do ativo</h2><p class="hint gh-sub">Do último informe mensal${f.mes_informe ? ", de " + dBR(f.mes_informe) : ""}. Ativo somado: ${F.g(tot)}.` +
+      (num(d.passivo) ? ` Passivo: ${F.g(d.passivo)}` + (num(d.obrigacoes) && d.obrigacoes > 0 ? `, dos quais ${F.g(d.obrigacoes)} em obrigações por compra de imóveis e securitização.` : ".") : "") + `</p>` +
+      `<div class="comp-barra" role="img" aria-label="Composição do ativo: ${itens.map(x => x[0] + " " + F.pct(x[1] / tot)).join(", ")}">${itens.map(x => `<i style="width:${(x[1] / tot * 100).toFixed(2)}%;background:var(${x[2]})" title="${esc(x[0])}: ${F.pct(x[1] / tot)}"></i>`).join("")}</div>` +
+      `<div class="comp-leg">${itens.map(x => `<span><i style="background:var(${x[2]})"></i>${esc(x[0])} <b>${F.pct(x[1] / tot)}</b> <span class="hint">${F.g(x[1])}</span></span>`).join("")}</div></section>`;
+    // imóveis
+    const im = d.imoveis || [];
+    if (im.length) {
+      const mostra = verTodos ? im : im.slice(0, 10), v = (x, fm) => num(x) ? fm(x) : SEM;
+      html += `<section class="panel"><div class="panel-head"><div><h2>Imóveis</h2><div class="hint">${im.length} ${im.length === 1 ? "imóvel informado" : "imóveis informados"}${d.data_imoveis ? " em " + dBR(d.data_imoveis) : ""}.${f.vac_obs ? " " + esc(f.vac_obs) : ""}</div></div>` +
+        (im.length > 10 ? `<button class="btn" type="button" data-vertodos="1">${verTodos ? "Ver só os 10 primeiros" : "Ver todos os " + im.length}</button>` : "") + `</div>` +
+        `<div class="tablebox"><table class="det"><thead><tr><th class="l">Imóvel</th><th class="l">Endereço</th><th>Área</th><th>Vacância</th><th>Inadimplência</th><th>% da receita</th></tr></thead><tbody>` +
+        mostra.map(i => `<tr><td class="l tx" style="white-space:normal;min-width:150px"><b style="font-weight:600">${esc(i[0] || SEM)}</b>${i[2] && i[2] !== "Imóveis para renda acabados" ? `<small style="max-width:none">${esc(i[2])}</small>` : ""}</td><td class="l wrapt">${esc(i[1] || SEM)}</td>` +
+          `<td>${v(i[3], F.m2)}</td><td>${v(i[4], F.pct)}</td><td>${v(i[5], F.pct)}</td><td>${v(i[6], F.pct)}</td></tr>`).join("") + `</tbody></table></div></section>`;
+    }
+    // inquilinos e contratos
+    const se = (d.setores || []).filter(x => num(x[1])), ve = d.vencimentos ? VENC.map(([k, r]) => [r, d.vencimentos[k]]).filter(x => num(x[1])) : [],
+      ix = d.indexadores ? Object.entries(d.indexadores).filter(x => num(x[1])).map(([k, v]) => [k === "IGPM" ? "IGP-M" : k, v]).sort((a, b) => b[1] - a[1]) : [];
+    if (se.length || ve.length || ix.length) html += `<div class="duas">` +
+      (se.length ? `<section class="panel"><h2>Setores dos inquilinos</h2><p class="hint gh-sub">Parte da receita de aluguel por setor de atividade.</p>${barras(se)}</section>` : "") +
+      (ve.length || ix.length ? `<section class="panel">` + (ve.length ? `<h2>Vencimento dos contratos</h2><p class="hint gh-sub">Parte da receita por prazo que falta para o contrato vencer.</p>${barras(ve)}` : "") +
+        (ix.length ? `<h2 style="margin-top:${ve.length ? 20 : 0}px">Índice de reajuste</h2><p class="hint gh-sub">Parte da receita por índice de correção do aluguel.</p>${barras(ix)}` : "") + `</section>` : "") + `</div>`;
+    // carteira
+    const ca = d.carteira || [];
+    if (ca.length) html += `<section class="panel"><h2>Carteira de ativos financeiros</h2><p class="hint gh-sub">${num(d.n_carteira) && d.n_carteira > ca.length ? `${ca.length} maiores de ${nf(0).format(d.n_carteira)}` : `${ca.length} ${ca.length === 1 ? "ativo" : "ativos"}`}, do informe trimestral.</p>` +
+      `<div class="tablebox"><table class="det"><thead><tr><th class="l">Tipo</th><th class="l">Emissor</th><th>Vencimento</th><th>Valor</th><th>% do patrimônio</th></tr></thead><tbody>` +
+      ca.map(x => `<tr><td class="l tx">${esc(x[0] || SEM)}</td><td class="l wrapt" style="color:var(--ink)">${esc(x[1] || SEM)}${x[2] ? ` <span class="hint">série ${esc(x[2])}</span>` : ""}</td><td>${dBR(x[3])}</td><td>${num(x[4]) ? F.g(x[4]) : SEM}</td><td>${num(x[4]) && f.pl > 0 ? F.pct(x[4] / f.pl) : SEM}</td></tr>`).join("") + `</tbody></table></div></section>`;
+    // rendimentos anunciados
+    const pr = (d.proventos || []).slice().sort((a, b) => String(b[0]).localeCompare(String(a[0])));
+    html += `<section class="panel"><h2>Rendimentos anunciados</h2>` + (pr.length
+      ? `<p class="hint gh-sub">Avisos aos cotistas publicados pelo fundo. O DY do mês divide o valor pelo preço atual da cota.</p><div class="tablebox"><table class="det"><thead><tr><th class="l">Data-base</th><th>Valor por cota</th><th>Pagamento</th><th class="l">Tipo</th><th>DY do mês</th></tr></thead><tbody>` +
+        pr.map(x => `<tr><td class="l">${dBR(x[0])}</td><td>${num(x[1]) ? F.rc(x[1]) : SEM}</td><td>${dBR(x[2])}</td><td class="l tx">${x[3] === "A" ? "Amortização" : "Rendimento"}</td><td>${num(x[1]) && f.p > 0 && x[3] !== "A" ? F.pct2(x[1] / f.p) : SEM}</td></tr>`).join("") + `</tbody></table></div>`
+      : `<p class="hint" style="margin:6px 0 0">Ainda não há avisos de rendimento coletados para este fundo. Os rendimentos desta ficha são estimados pelo informe mensal, e o histórico mês a mês está na parte Gráficos.</p>`) + `</section>`;
+    // trimestres
+    const tr = (d.trimestres || []).slice().reverse();
+    if (tr.length) html += `<section class="panel"><h2>Trimestres</h2><p class="hint gh-sub">Do informe trimestral. O resultado financeiro é o que entrou em caixa, e o contábil inclui a reavaliação dos ativos.</p>` +
+      `<div class="tablebox"><table class="det"><thead><tr><th class="l">Trimestre</th><th>Resultado financeiro</th><th>Rendimentos declarados</th><th>Distribuído sobre o resultado</th><th>Receita de aluguel</th><th>Resultado contábil</th></tr></thead><tbody>` +
+      tr.map(x => `<tr><td class="l">${dBR(x[0])}</td><td>${num(x[1]) ? F.g(x[1]) : SEM}</td><td>${num(x[2]) ? F.g(x[2]) : SEM}</td><td>${num(x[1]) && num(x[2]) && x[1] > 0 ? F.pct(x[2] / x[1]) : SEM}</td><td>${num(x[3]) ? F.g(x[3]) : SEM}</td><td>${num(x[4]) ? F.g(x[4]) : SEM}</td></tr>`).join("") + `</tbody></table></div></section>`;
+    if (d.nome_completo || d.isin) html += `<p class="notes">${esc(d.nome_completo || "")}${f.cnpj ? " · CNPJ " + esc(f.cnpj) : ""}${d.isin ? " · ISIN " + esc(d.isin) : ""}${d.prazo ? " · prazo " + esc(String(d.prazo).toLowerCase()) : ""}</p>`;
+    el.innerHTML = html;
+  }
+
+  // ---------- gráficos (histórico mensal da ficha), em SVG desenhado à mão ----------
+  const registro = new Map();
+  const curto = v => { const a = Math.abs(v); return a === 0 ? "0" : a >= 1e3 ? grande(v, "") : nf(a >= 100 ? 0 : a >= 10 ? 1 : 2).format(v); };
+  function desenhar(id, g) {
+    const estreito = window.innerWidth < 640, W = estreito ? 520 : 920, H = estreito ? 330 : 290, fs = estreito ? 15 : 11, refs = g.refs || [],
+      m = { t: 14, r: estreito ? 14 : refs.length ? 104 : 18, b: estreito ? 32 : 26, l: estreito ? 78 : 62 }, n = g.meses.length;
+    const cab = `<div class="gh"><h3>${esc(g.tit)}</h3><p class="hint gh-sub">${esc(g.sub)}</p>`;
+    const todos = g.series.flatMap(s => s.vals.filter(num));
+    if (g.series[0].vals.filter(num).length < 3) return cab + `<p class="hint">Sem histórico suficiente para este gráfico.</p></div>`;
+    let lo = Math.min(...todos, ...refs.map(r => r.v)), hi = Math.max(...todos, ...refs.map(r => r.v));
+    if (g.barras) { lo = Math.min(0, lo); hi = Math.max(0, hi); hi += (hi - lo) * 0.08 || 1; }
+    else { const naoNeg = lo >= 0, folga = (hi - lo) * 0.1 || Math.abs(hi) * 0.1 || 1; lo -= folga; hi += folga; if (naoNeg && (lo < 0 || lo < (hi - lo) * 0.6)) lo = 0; }
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, x = g.barras ? i => m.l + (i + 0.5) * pw / n : i => m.l + (n > 1 ? i / (n - 1) : 0.5) * pw, y = v => m.t + (hi - v) / (hi - lo) * ph;
+    const bruto = (hi - lo) / 4, p10 = Math.pow(10, Math.floor(Math.log10(bruto))), passo = [1, 2, 2.5, 5, 10].map(k => k * p10).find(p => p >= bruto) || bruto, eixo = g.eixo || g.fmt;
+    let s = "";
+    for (let v = Math.ceil(lo / passo - 1e-9) * passo; v <= hi + 1e-9; v += passo) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--grid)"/><text x="${m.l - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" style="fill:var(--muted)" font-family="Geist Mono, monospace">${eixo(Math.abs(v) < 1e-9 ? 0 : v)}</text>`;
+    const anos = n / 12, cada = anos <= 3.5 ? 1 : estreito && anos > 6 ? 4 : 2;
+    g.meses.forEach((mes, i) => { if (mes.endsWith("-01") && +mes.slice(0, 4) % cada === 0) s += `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${H - m.b}" y2="${H - m.b + 4}" style="stroke:var(--line)"/><text x="${x(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="${fs}" style="fill:var(--muted)">${mes.slice(0, 4)}</text>`; });
+    for (const r of refs) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(r.v).toFixed(1)}" y2="${y(r.v).toFixed(1)}" style="stroke:${r.cor || "var(--muted)"};opacity:.7" stroke-dasharray="${r.traco || "5 4"}"/>` +
+      (estreito ? "" : `<text x="${W - m.r + 6}" y="${(y(r.v) + 4).toFixed(1)}" font-size="10.5" style="fill:var(--muted)">${esc(r.rot)}</text>`);
+    if (g.barras) {
+      const bw = pw / n, w = Math.max(1, bw * 0.72), y0 = y(0);
+      g.series[0].vals.forEach((v, i) => { if (!num(v)) return; const y1 = y(v); s += `<rect x="${(x(i) - w / 2).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(v === 0 ? 0 : 1, Math.abs(y1 - y0)).toFixed(1)}" rx="${Math.min(2, w / 3).toFixed(1)}" style="fill:${v < 0 ? "var(--ruim)" : g.series[0].cor}"/>`; });
+    } else g.series.forEach((l, li) => {
+      let d = "", pen = false, ult = null;
+      l.vals.forEach((v, i) => { if (!num(v)) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; ult = [i, v]; });
+      s += `<path d="${d}" fill="none" style="stroke:${l.cor}" stroke-width="${l.pt ? 2 : 2.4}" stroke-linejoin="round" stroke-linecap="round"${l.pt ? ' stroke-dasharray="2 5" opacity=".85"' : ""}/>`;
+      if (ult && !li) s += `<circle cx="${x(ult[0]).toFixed(1)}" cy="${y(ult[1]).toFixed(1)}" r="4" style="fill:${l.cor};stroke:var(--surface)" stroke-width="2"/>`;
+    });
+    const marca = l => g.barras ? `<i class="bx" style="background:${l.cor}"></i>` : l.pt ? `<i class="pt" style="color:${l.cor}"></i>` : `<i style="background:${l.cor}"></i>`;
+    registro.set(id, { meses: g.meses, series: g.series, fmt: g.fmt, W, m, pw, n, barras: !!g.barras, marca });
+    return cab + `<div class="gh-leg">${g.series.map(l => `<span class="lg">${marca(l)}${esc(l.rot)}</span>`).join("")}</div>` +
+      `<div class="gh-box"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.tit)} ao longo do tempo" data-gh="${id}">${s}` +
+      `<line class="gh-cur" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--ink);opacity:.35" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="gh-tip" hidden></div></div>` +
+      (g.res ? `<p class="gh-res">${g.res}</p>` : "") + `</div>`;
+  }
+  function graficos(f, d) {
+    const el = $("fGraf"); if (!el) return;
+    const cab = `<div class="panel-head"><div><h2>Gráficos históricos</h2><div class="hint">Mês a mês, do informe mensal da CVM e das cotações da B3. Passe o mouse ou o dedo sobre um gráfico para ver o valor de cada mês.</div></div>` +
+      `<div class="seg" role="group" aria-label="Período dos gráficos">${[[2, "2 anos"], [5, "5 anos"], [0, "Tudo"]].map(([v, r]) => `<button type="button" data-periodo="${v}" aria-pressed="${periodo === v}">${r}</button>`).join("")}</div></div>`;
+    const Hh = d && Array.isArray(d.hist) ? d.hist : [];
+    if (Hh.length < 3) { el.innerHTML = cab + `<p class="hint">${d ? "Ainda não há histórico suficiente para este fundo." : "Não foi possível carregar o histórico deste fundo."}</p>`; return; }
+    // rendimento do mês: o aviso real do fundo quando existe, senão a estimativa do informe
+    const avisos = new Map(); for (const p of d.proventos || []) if (p[3] === "R" && num(p[1]) && p[0]) { const k = String(p[0]).slice(0, 7); avisos.set(k, (avisos.get(k) || 0) + p[1]); }
+    const mesesT = Hh.map(h => h[0]), fechoT = Hh.map(h => h[1]), vpT = Hh.map(h => h[2]), rendT = Hh.map(h => avisos.has(h[0]) ? avisos.get(h[0]) : h[3]);
+    const pvpT = Hh.map((h, i) => fechoT[i] > 0 && vpT[i] > 0 ? fechoT[i] / vpT[i] : null);
+    const dyT = Hh.map((h, i) => { if (i < 11 || !(fechoT[i] > 0)) return null; const j = rendT.slice(i - 11, i + 1).filter(num); return j.length >= 10 ? j.reduce((a, b) => a + b, 0) / fechoT[i] : null; });
+    const ini = periodo ? Math.max(0, Hh.length - periodo * 12 - 1) : 0, c = a => a.slice(ini), meses = c(mesesT);
+    const ult = a => { for (let i = a.length - 1; i >= 0; i--) if (num(a[i])) return a[i]; return null; }, media = a => { const v = a.filter(num); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
+    const fecho = c(fechoT), vp = c(vpT), pvp = c(pvpT), rend = c(rendT), dy = c(dyT), cot = c(Hh.map(h => h[4])), pl = c(Hh.map(h => h[5]));
+    const tx = (v, fm) => num(v) ? fm(v) : SEM, mp = media(pvp), mr = media(rend), md = media(dy), temAviso = meses.some(k => avisos.has(k));
+    registro.clear();
+    el.innerHTML = cab +
+      desenhar("g1", { tit: "Cota de mercado e valor patrimonial por cota", sub: "Fechamento do mês, corrigido por desdobramentos, ao lado do valor patrimonial do informe mensal.", meses, fmt: F.brl, eixo: curto,
+        series: [{ rot: "Cota de mercado", vals: fecho, cor: "var(--acao)" }, { rot: "Valor patrimonial por cota", vals: vp, cor: "var(--ink)", pt: 1 }],
+        res: `Último mês: cota a <b>${tx(ult(fecho), F.brl)}</b> e valor patrimonial de <b>${tx(ult(vp), F.brl)}</b>.` }) +
+      desenhar("g2", { tit: "P/VP histórico", sub: "Cota de mercado dividida pelo valor patrimonial por cota. A linha em 1 marca o preço igual ao patrimônio.", meses, fmt: F.x, eixo: v => nf(2).format(v),
+        series: [{ rot: "P/VP", vals: pvp, cor: "var(--acao)" }], refs: [{ v: 1, rot: "1,00", cor: "var(--ink)", traco: "2 4" }, ...(num(mp) ? [{ v: mp, rot: "média " + F.x(mp), cor: "var(--acao)" }] : [])],
+        res: `Último mês: <b>${tx(ult(pvp), F.x)}</b>. Média do período: <b>${tx(mp, F.x)}</b>.` }) +
+      desenhar("g3", { tit: "Rendimento por cota, mês a mês", sub: temAviso ? "Valor dos avisos do fundo quando existem para o mês. Nos outros meses, a estimativa do informe mensal." : "Estimado pelo informe mensal, por mês de referência.", meses, fmt: F.rc, eixo: curto, barras: 1,
+        series: [{ rot: "Rendimento por cota", vals: rend, cor: "var(--acao)" }], res: `Último mês: <b>${tx(ult(rend), F.rc)}</b>. Média do período: <b>${tx(mr, F.rc)}</b>.` }) +
+      desenhar("g4", { tit: "DY de 12 meses, móvel", sub: "Soma dos 12 últimos rendimentos dividida pelo fechamento de cada mês.", meses, fmt: F.pct, eixo: v => p1(v, 0),
+        series: [{ rot: "DY 12 meses", vals: dy, cor: "var(--acao)" }], res: `Último mês: <b>${tx(ult(dy), F.pct)}</b>. Média do período: <b>${tx(md, F.pct)}</b>.` }) +
+      desenhar("g5", { tit: "Número de cotistas", sub: "Do informe mensal.", meses, fmt: F.n, eixo: curto, series: [{ rot: "Cotistas", vals: cot, cor: "var(--acao)" }], res: `Último mês: <b>${tx(ult(cot), F.n)}</b>.` }) +
+      desenhar("g6", { tit: "Patrimônio líquido", sub: "Do informe mensal. Sobe com emissões de cotas e com a reavaliação dos ativos.", meses, fmt: F.g, eixo: curto, series: [{ rot: "Patrimônio líquido", vals: pl, cor: "var(--acao)" }], res: `Último mês: <b>${tx(ult(pl), F.g)}</b>.` }) +
+      ((d.eventos || []).length ? `<p class="hint" style="margin:16px 0 0">Desdobramentos e grupamentos detectados: ${d.eventos.map(e => dBR(e[0])).join(", ")}. As séries por cota já estão corrigidas.</p>` : "");
+  }
+  const mover = e => {
+    const svg = e.target.closest && e.target.closest("svg[data-gh]"); if (!svg) return;
+    const g = registro.get(svg.dataset.gh), caixa = svg.getBoundingClientRect(), tip = svg.parentNode.querySelector(".gh-tip"), cur = svg.querySelector(".gh-cur"); if (!g) return;
+    const px = ((e.touches ? e.touches[0].clientX : e.clientX) - caixa.left) / caixa.width * g.W, fr = (px - g.m.l) / g.pw;
+    const i = Math.max(0, Math.min(g.n - 1, g.barras ? Math.floor(fr * g.n) : Math.round(fr * (g.n - 1))));
+    const xx = g.barras ? g.m.l + (i + 0.5) * g.pw / g.n : g.m.l + (g.n > 1 ? i / (g.n - 1) : 0.5) * g.pw;
+    cur.setAttribute("x1", xx); cur.setAttribute("x2", xx); cur.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${mesCurto(g.meses[i])}</b>` + g.series.map(l => `<div>${g.marca(l)}${esc(l.rot)}: <b>${num(l.vals[i]) ? g.fmt(l.vals[i]) : SEM}</b></div>`).join("");
+    tip.hidden = false; tip.style.left = Math.min(Math.max(xx / g.W * 100, 22), 78) + "%";
+  };
+  document.addEventListener("mousemove", mover); document.addEventListener("touchstart", mover, { passive: true }); document.addEventListener("touchmove", mover, { passive: true });
+  document.addEventListener("mouseout", e => { const svg = e.target.closest && e.target.closest("svg[data-gh]"); if (svg && !svg.contains(e.relatedTarget)) { svg.querySelector(".gh-cur").setAttribute("visibility", "hidden"); svg.parentNode.querySelector(".gh-tip").hidden = true; } });
+
+  // ---------- como ler ----------
+  function renderLer() {
+    const el = $("lDic"); if (el.children.length) return;
+    el.innerHTML = `<thead><tr><th>Indicador</th><th>O que é</th></tr></thead><tbody>` +
+      GRUPOS.map(([g, ks]) => `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>` + ks.map(k => `<tr><td>${esc(IND[k][0])}</td><td>${esc(IND[k][2])}</td></tr>`).join("")).join("") + `</tbody>`;
+  }
+
+  // ---------- busca, abas e cliques gerais ----------
+  const acharFundo = texto => { const q = norm(texto.trim()); if (!q) return null;
+    return FUNDOS.find(f => f.t.toLowerCase() === q) || FUNDOS.find(f => f.t.toLowerCase() === q + "11") ||
+      FUNDOS.filter(f => norm(f.t + " " + (f.nome || "") + " " + (f.gestor || "")).includes(q)).sort((a, b) => (b.liq || 0) - (a.liq || 0))[0] || null; };
+  for (const id of ["fBusca", "gBusca"]) $(id).addEventListener("change", e => {
+    const f = acharFundo(e.target.value); if (!f) return;
+    if (id === "gBusca") e.target.value = ""; e.target.blur(); abrirFicha(f.t);
+  });
+  $("abas").addEventListener("click", e => { const b = e.target.closest(".aba"); if (b) { st.v = b.dataset.v; render(); } });
+  const dica = $("dica");
+  document.addEventListener("click", e => {
+    const pb = e.target.closest("[data-parte]");
+    if (pb) { parte = pb.dataset.parte; guardar("fiiParte", parte); render(); return; }
+    const pe = e.target.closest("[data-periodo]");
+    if (pe) { periodo = +pe.dataset.periodo; guardar("fiiPeriodo", periodo); render(); return; }
+    if (e.target.closest("[data-vertodos]")) { verTodos = !verTodos; const f = MAPA.get(st.f); if (f) baixarF(grupoDe(f.t)).then(pac => detalhes(f, pac && pac[f.t])); return; }
+    const x = e.target.closest("[data-exp]");
+    if (x) { const [nome, ...resto] = x.dataset.exp.split(": "); dica.innerHTML = `<b>${esc(nome)}.</b> ${esc(resto.join(": "))}`; dica.hidden = false; return; }
+    dica.hidden = true;
+  });
+
+  // ---------- estado no endereço da página (location.hash) ----------
+  function codificar() {
+    const p = ["v=" + st.v], e = encodeURIComponent;
+    if (st.v === "screener") {
+      const s = st.s;
+      if (s.q.trim()) p.push("q=" + e(s.q.trim()));
+      if (s.tipos.length) p.push("t=" + s.tipos.map(t => TIPOS.indexOf(t)).sort().join("."));
+      if (s.seg) p.push("seg=" + e(s.seg));
+      if (s.liq !== 5e5) p.push("liq=" + s.liq);
+      const fx = s.fx.filter(x => x.min !== "" || x.max !== ""); if (fx.length) p.push("fx=" + fx.map(x => [x.k, x.min, x.max].join(":")).join(","));
+      if (s.k !== "liq" || s.d !== -1) p.push("ord=" + s.k + (s.d > 0 ? ":a" : ":d"));
+    } else if (st.v === "ranking") {
+      const r = st.r;
+      if (r.liq !== 1e6) p.push("liq=" + r.liq);
+      if (r.tipo) p.push("t=" + TIPOS.indexOf(r.tipo));
+      if (!r.doze) p.push("doze=0"); if (!r.exc) p.push("exc=0");
+    } else if (st.v === "ficha" && st.f) p.push("f=" + st.f);
+    return p.join("&");
+  }
+  function decodificar(code) {
+    const m = new Map(); for (const par of code.split("&")) { const i = par.indexOf("="); if (i > 0) { try { m.set(par.slice(0, i), decodeURIComponent(par.slice(i + 1))); } catch (_) {} } }
+    const v = m.get("v"); if (!["screener", "ranking", "ficha", "ler"].includes(v)) return false;
+    st.v = v; const liq = +m.get("liq"), temLiq = m.has("liq") && LIQS.some(l => l[0] === liq);
+    if (v === "screener") {
+      const s = st.s;
+      s.q = m.get("q") || ""; s.seg = m.get("seg") || ""; s.liq = temLiq ? liq : 5e5;
+      s.tipos = (m.get("t") || "").split(".").map(i => TIPOS[i]).filter(Boolean);
+      s.fx = (m.get("fx") || "").split(",").map(x => x.split(":")).filter(x => x.length === 3 && FILTRAVEIS.includes(x[0]))
+        .map(([k, min, max]) => ({ k, min: min !== "" && isFinite(+min) ? min : "", max: max !== "" && isFinite(+max) ? max : "" }));
+      const [k, d] = (m.get("ord") || "liq:d").split(":"); if (k === "t" || k === "tipo" || IND[k]) { s.k = k; s.d = d === "a" ? 1 : -1; }
+      fxFeito = false;
+    } else if (v === "ranking") {
+      st.r = { liq: temLiq ? liq : 1e6, tipo: TIPOS[m.get("t")] || "", doze: m.get("doze") !== "0", exc: m.get("exc") !== "0" };
+    } else if (v === "ficha") { const f = (m.get("f") || "").toUpperCase(); if (/^[A-Z0-9]{4,8}$/.test(f)) { st.f = f; verTodos = false; } }
+    return true;
+  }
+  let escrito = "", timer = null;
+  function gravarHash() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { const c = codificar(); if (c !== escrito) { escrito = c; try { location.replace("#" + c); } catch (_) {} } }, 250);
+  }
+  function lerHash() {
+    const c = location.hash.slice(1); if (!c || c === escrito) return false;
+    if (!decodificar(c)) return false; escrito = c; return true;
+  }
+  window.addEventListener("hashchange", () => { if (lerHash()) render(); });
+
+  lerHash();
+  render();
+})();
+</script>
